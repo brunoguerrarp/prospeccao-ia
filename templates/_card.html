@@ -1,0 +1,43 @@
+<form class="card mcard" id="m{{ m.id }}" hx-target="this" hx-swap="outerHTML">
+  <div class="info">
+    <div>
+      <a class="nm" href="/empresas/{{ m.empresa_id }}">{{ m.empresa }}</a>
+      <div class="muted small">{{ m.nicho or '—' }} · {{ m.cidade or '—' }} · {{ brl(m.capital_social) }}</div>
+    </div>
+    <div class="row" style="gap:6px">
+      {% if m.prioridade %}<span class="chip {{ m.prioridade }}">prioridade {{ m.prioridade }}</span>{% endif %}
+      {% if m.aderencia is not none %}<span class="chip">aderência {{ m.aderencia }}</span>{% endif %}
+    </div>
+    <div>
+      <label for="dest{{ m.id }}">Para</label>
+      <select id="dest{{ m.id }}" name="contato_id" style="width:100%" hx-post="/fila/{{ m.id }}/destinatario" hx-trigger="change" hx-include="closest form">
+        {% for c in m.contatos %}<option value="{{ c.id }}" {{ 'selected' if c.id == m.contato_id }}>{% if c.nome == 'Contato institucional' %}{{ c.email }} (institucional){% else %}{{ c.nome }} · {{ c.email }}{% endif %}</option>{% endfor %}
+      </select>
+      <a class="small" href="/empresas/{{ m.empresa_id }}">+ adicionar decisor</a>
+    </div>
+    <div class="ver">
+      <b class="small muted" style="text-transform:uppercase;letter-spacing:.05em">Verificação</b>
+      {% if m.verificacao %}{% for v in m.verificacao %}<span class="bad">✕ {{ v }}</span>{% endfor %}
+      {% else %}<span class="okv">✓ aprovado nas regras</span>{% endif %}
+    </div>
+    {% if m.motivo %}<div class="small muted" title="{{ m.motivo }}">{{ m.motivo[:220] }}{% if m.motivo|length > 220 %}…{% endif %}</div>{% endif %}
+    {% if m.site %}<a class="small" href="{{ m.site }}" target="_blank" rel="noopener">Abrir site ↗</a>{% endif %}
+  </div>
+  <div class="edit">
+    {% if aviso %}<div class="{{ 'erro' if aviso.startswith('Não') else 'ok' }} small">{{ aviso }}</div>{% endif %}
+    <div><label for="as{{ m.id }}">Assunto</label><input id="as{{ m.id }}" name="assunto" value="{{ m.assunto }}" style="width:100%"></div>
+    <div><label for="co{{ m.id }}">Mensagem</label><textarea id="co{{ m.id }}" name="corpo" rows="{{ [m.corpo.count('\n') + 4, 12] | max }}">{{ m.corpo }}</textarea></div>
+    <div class="ia">
+      <input name="instrucao" placeholder="Peça um ajuste à IA: mais curto, foque em inspeção, tom mais direto…" aria-label="Instrução para a IA">
+      <button class="btn" hx-post="/fila/{{ m.id }}/reescrever" hx-indicator="#ind{{ m.id }}">
+        <svg viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>Reescrever com IA</button>
+      <span class="htmx-indicator" id="ind{{ m.id }}"><span class="spin"></span></span>
+    </div>
+    <div class="row end">
+      <button class="btn no" hx-post="/fila/{{ m.id }}/descartar" hx-confirm="Descartar este rascunho?">Descartar</button>
+      <button class="btn" hx-post="/fila/{{ m.id }}/salvar">Salvar</button>
+      <button class="btn ok" hx-post="/fila/{{ m.id }}/aprovar"{% if m.verificacao %} hx-confirm="A verificação automática reprovou este e-mail. Aprovar mesmo assim?"{% endif %}>
+        <svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>Aprovar</button>
+    </div>
+  </div>
+</form>

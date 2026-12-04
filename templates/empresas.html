@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Empresas{% endblock %}
+{% block conteudo %}
+<div class="head">
+  <div><h1>Empresas</h1><p>Tudo o que o pipeline encontrou, com cadastro, análise e decisão.</p></div>
+</div>
+
+<form class="card filtros" hx-get="/empresas" hx-target="#tabela" hx-swap="outerHTML" hx-trigger="change, keyup changed delay:400ms from:input[name=q]" hx-push-url="true">
+  <div><label for="q">Buscar</label><input id="q" name="q" value="{{ filtros.q }}" placeholder="Nome ou CNPJ" style="width:220px"></div>
+  <div><label for="nicho">Nicho</label><select id="nicho" name="nicho"><option value="">Todos</option>{% for n in nichos %}<option {{ 'selected' if filtros.nicho == n }}>{{ n }}</option>{% endfor %}</select></div>
+  <div><label for="etapa">Etapa</label><select id="etapa" name="etapa"><option value="">Todas</option>{% for e in etapas %}<option {{ 'selected' if filtros.etapa == e }}>{{ e }}</option>{% endfor %}</select></div>
+  <div><label for="decisao">Decisão</label><select id="decisao" name="decisao"><option value="">Todas</option><option value="pendente" {{ 'selected' if filtros.decisao == 'pendente' }}>pendente</option>{% for d in decisoes %}<option {{ 'selected' if filtros.decisao == d }}>{{ d }}</option>{% endfor %}</select></div>
+  <div><label for="prioridade">Prioridade</label><select id="prioridade" name="prioridade"><option value="">Todas</option><option {{ 'selected' if filtros.prioridade == 'A' }}>A</option><option {{ 'selected' if filtros.prioridade == 'B' }}>B</option></select></div>
+  <div><label for="contato">Contato</label><select id="contato" name="contato"><option value="">Todos</option>
+    <option value="compras" {{ 'selected' if filtros.contato == 'compras' }}>com e-mail de Compras</option>
+    <option value="sem" {{ 'selected' if filtros.contato == 'sem' }}>sem site ou contato</option></select></div>
+  <div><label for="ordem">Ordenar</label><select id="ordem" name="ordem">
+    <option value="capital" {{ 'selected' if filtros.ordem == 'capital' }}>Maior capital</option>
+    <option value="aderencia" {{ 'selected' if filtros.ordem == 'aderencia' }}>Maior aderência</option>
+    <option value="recentes" {{ 'selected' if filtros.ordem == 'recentes' }}>Mais recentes</option>
+    <option value="nome" {{ 'selected' if filtros.ordem == 'nome' }}>Nome</option></select></div>
+</form>
+
+<div class="mt">{% include "_tabela_empresas.html" %}</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}CRM{% endblock %} · {{ marca() }}</title>
+<link rel="icon" href="/marca/logo.png">
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/htmx.min.js"></script>
+<script>
+function copiar(id, btn){var t=document.getElementById(id).value;var ok=function(){var o=btn.textContent;btn.textContent='Copiado';setTimeout(function(){btn.textContent=o},1500)};
+ if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok)}else{var e=document.getElementById(id);e.select();document.execCommand('copy');ok()}}
+</script>
+</head>
+<body>
+{% set c = contagens() %}
+<aside class="side">
+  <div class="brand">
+    <img src="/marca/logo.png" alt="">
+    <div><b>{{ marca() }}</b><span>Prospecção</span></div>
+  </div>
+  <nav class="nav">
+    <a href="/" class="{{ 'on' if pagina == 'painel' }}">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Painel</a>
+    <a href="/fila" class="{{ 'on' if pagina == 'fila' }}">
+      <svg viewBox="0 0 24 24"><path d="M4 4h16v12H5.5L4 17.5z"/><path d="M8 9h8M8 12h5"/></svg>
+      Fila de revisão {% if c.fila %}<span class="badge">{{ c.fila }}</span>{% endif %}</a>
+    <a href="/empresas" class="{{ 'on' if pagina == 'empresas' }}">
+      <svg viewBox="0 0 24 24"><path d="M3 21V9l6-4v4l6-4v4l6-4v16z"/><path d="M7 14h2M11 14h2M15 14h2"/></svg>
+      Empresas</a>
+    <a href="/executar" class="{{ 'on' if pagina == 'executar' }}">
+      <svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg>
+      Executar</a>
+  </nav>
+  <div class="side-foot" hx-get="/executar/status-mini" hx-trigger="every 3s" hx-swap="innerHTML">
+    {% include "_status_mini.html" %}
+  </div>
+</aside>
+<main class="main">
+{% block conteudo %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,86 @@
+# Prospecção IA — tudo em containers (banco, CRM e agendador)
+# PROJETO no .env define o prefixo dos containers (padrão: prospeccao)
+# Primeira vez / depois de atualizar requirements.txt:  docker compose up -d --build
+# Dia a dia:                                           iniciar.bat  (ou docker compose up -d)
+# Com LLM local (opcional):                            docker compose --profile local-llm up -d
+
+x-app: &app
+  image: ${PROJETO:-prospeccao}-app
+  build: .
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    POSTGRES_HOST_DOCKER: db          # dentro do Docker o banco se chama "db" (vale mais que o .env)
+    POSTGRES_PORT_DOCKER: "5432"
+    TZ: America/Sao_Paulo
+  volumes:
+    - .:/app                          # código, .env, contexto, config e saida/ ficam na pasta do projeto
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: ${PROJETO:-prospeccao}-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      TZ: America/Sao_Paulo
+    ports:
+      - "127.0.0.1:5432:5432"         # só acessível pela própria máquina
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - ./backup:/backup              # backup_banco.bat grava aqui
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
+  app:
+    <<: *app
+    container_name: ${PROJETO:-prospeccao}-app
+    command: ["python", "crm.py"]
+    ports:
+      - "127.0.0.1:${CRM_PORTA:-8000}:8000"
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+
+  agendador:
+    <<: *app
+    container_name: ${PROJETO:-prospeccao}-agendador
+    command: ["python", "-u", "agendador.py"]
+    healthcheck:
+      disable: true
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ${PROJETO:-prospeccao}-ollama
+    restart: unless-stopped
+    profiles: ["local-llm"]           # só sobe se pedir o profile
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    deploy:
+      resources:
+        limits:
+          memory: 6g
+
+volumes:
+  db_data:
+  ollama_data:

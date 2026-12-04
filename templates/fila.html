@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Fila de revisão{% endblock %}
+{% block conteudo %}
+<div class="head">
+  <div><h1>Fila de revisão</h1><p>Prioridade A primeiro. Nada sai sem você aprovar.</p></div>
+  <div class="row">
+    {% if aprovados %}
+    <a class="btn" href="/fila/exportar">Baixar {{ aprovados | length }} aprovado(s) (.eml)</a>
+    <form method="post" action="/fila/enviados" onsubmit="return confirm('Marcar todos os aprovados como ENVIADOS? Faça isso só depois de enviar pelo Outlook.')"><button class="btn ok">Marcar como enviados</button></form>
+    {% endif %}
+  </div>
+</div>
+
+{% if aprovados %}
+<div class="card" style="margin-bottom:16px">
+  <h2>Aprovados, aguardando envio</h2>
+  <p class="small muted" style="margin:-4px 0 10px">Baixe o .zip, abra cada .eml (duplo clique abre no Outlook), confira e envie. Depois marque como enviados.</p>
+  <div class="row" style="gap:6px">{% for a in aprovados %}<span class="chip aprovado">{{ a.empresa }}</span>{% endfor %}</div>
+</div>
+{% endif %}
+
+<div class="fila">
+  {% for m in cards %}
+    {% include "_card.html" %}
+  {% else %}
+  <div class="card vazio">
+    <svg viewBox="0 0 24 24"><path d="M4 4h16v12H5.5L4 17.5z"/><path d="M9 10l2 2 4-4"/></svg>
+    <p><b>Fila vazia.</b><br>Rode "Pesquisar e escrever" em <a href="/executar">Executar</a> para gerar novos rascunhos.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

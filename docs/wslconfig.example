@@ -1,0 +1,6 @@
+# Salve este conteúdo como  C:\Users\<seu-usuario>\.wslconfig
+# Depois rode no PowerShell:  wsl --shutdown   (e reabra o Docker Desktop)
+[wsl2]
+memory=8GB
+processors=4
+swap=4GB

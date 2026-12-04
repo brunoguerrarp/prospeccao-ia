@@ -1,0 +1,29 @@
+<div id="tabela" class="card" style="padding:0">
+  <div class="tablewrap">
+  <table class="t">
+    <tr><th>Empresa</th><th>Nicho</th><th>Cidade</th><th class="r">Capital</th><th>Etapa</th><th>Decisão</th><th class="r">Aderência</th><th>Site</th><th>Contato</th></tr>
+    {% for e in linhas %}
+    <tr>
+      <td><a class="nome" href="/empresas/{{ e.id }}">{{ e.nome }}</a></td>
+      <td>{{ e.nicho or '—' }}</td>
+      <td class="nowrap">{{ e.cidade or '—' }}</td>
+      <td class="r num">{{ brl(e.capital_social) }}</td>
+      <td><span class="chip etapa">{{ e.etapa }}</span></td>
+      <td class="nowrap">{% if e.decisao %}<span class="chip {{ e.decisao }}">{{ e.decisao }}</span>{% else %}<span class="faint">—</span>{% endif %}
+          {% if e.prioridade %}<span class="chip {{ e.prioridade }}">{{ e.prioridade }}</span>{% endif %}</td>
+      <td class="r num">{{ e.aderencia if e.aderencia is not none else '—' }}</td>
+      <td>{% if e.site %}<a href="{{ e.site }}" target="_blank" rel="noopener" class="small">{{ e.site.replace('https://','').replace('http://','').rstrip('/') }}</a>{% else %}<span class="faint">—</span>{% endif %}</td>
+      <td class="nowrap">{% if e.email_compras %}<span class="chip compras" title="{{ e.email_compras }}">Compras</span>{% elif e.email_inst %}<span class="chip etapa" title="{{ e.email_inst }}">e-mail</span>{% endif %}{% if e.tel %} <span class="chip etapa" title="{{ e.tel }}">tel</span>{% endif %}{% if e.whatsapp %} <span class="chip prospectar" title="{{ e.whatsapp }}">WA</span>{% endif %}{% if not (e.email_compras or e.email_inst or e.tel or e.whatsapp) %}<span class="faint">—</span>{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="9"><div class="vazio">Nenhuma empresa com esses filtros.</div></td></tr>
+    {% endfor %}
+  </table>
+  </div>
+  <div class="pag">
+    <span class="muted small">{{ total }} empresa(s) · página {{ pagina_n }} de {{ paginas }}</span>
+    {% set qs = 'q=' ~ (filtros.q | urlencode) ~ '&nicho=' ~ (filtros.nicho | urlencode) ~ '&etapa=' ~ filtros.etapa ~ '&decisao=' ~ filtros.decisao ~ '&prioridade=' ~ filtros.prioridade ~ '&ordem=' ~ filtros.ordem %}
+    {% if pagina_n > 1 %}<a class="btn sm" hx-get="/empresas?{{ qs }}&pagina_n={{ pagina_n - 1 }}" hx-target="#tabela" hx-swap="outerHTML" href="/empresas?{{ qs }}&pagina_n={{ pagina_n - 1 }}">Anterior</a>{% endif %}
+    {% if pagina_n < paginas %}<a class="btn sm" hx-get="/empresas?{{ qs }}&pagina_n={{ pagina_n + 1 }}" hx-target="#tabela" hx-swap="outerHTML" href="/empresas?{{ qs }}&pagina_n={{ pagina_n + 1 }}">Próxima</a>{% endif %}
+  </div>
+</div>

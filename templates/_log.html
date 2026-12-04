@@ -1,0 +1,17 @@
+<div id="logbox" {% if t.rodando %}hx-get="/executar/log" hx-trigger="every 1s" hx-swap="outerHTML"{% endif %}>
+  {% if aviso %}<div class="aviso" style="margin-bottom:10px">{{ aviso }}</div>{% endif %}
+  <div class="loghead">
+    <h2 style="margin:0">{% if t.titulo %}{{ t.titulo }}{% else %}Registro{% endif %}</h2>
+    {% if t.rodando %}<span class="chip revisar"><span class="spin" style="width:12px;height:12px"></span> rodando desde {{ quando(t.inicio) }}</span>
+    {% elif t.codigo == 0 %}<span class="chip prospectar">concluído {{ quando(t.fim) }}</span>
+    {% elif t.codigo is not none %}<span class="chip descartar">terminou com erro ({{ t.codigo }})</span>{% endif %}
+    <span class="spacer"></span>
+    {% if t.rodando %}<button class="btn no sm" hx-post="/executar/parar" hx-target="#logbox" hx-swap="outerHTML">Parar</button>{% endif %}
+  </div>
+  <div class="log" id="logtxt">{% if not t.linhas %}<span class="faint">Nenhuma tarefa ainda. Escolha uma etapa acima.</span>{% endif %}{% for l in t.linhas %}{% if l.startswith('==') %}<span class="l-hd">{{ l }}</span>
+{% elif 'erro' in l.lower() or 'ERRO' in l or 'Traceback' in l %}<span class="l-err">{{ l }}</span>
+{% elif 'prospectar' in l or 'qualificada' in l or 'gravadas' in l %}<span class="l-ok">{{ l }}</span>
+{% else %}{{ l }}
+{% endif %}{% endfor %}</div>
+  <script>(function(){var e=document.getElementById('logtxt'); if(e){e.scrollTop=e.scrollHeight;}})();</script>
+</div>

@@ -1,0 +1,28 @@
+# --- segredos e dados da empresa: NUNCA versionar ---
+.env
+contexto_*.md
+!contexto_empresa.example.md
+frentes_ia.md
+marca/
+config_prospeccao.json
+empresas.csv
+
+# --- dados gerados ---
+saida/
+backup/
+*.dump
+*.eml
+*.log
+
+# --- Python / ambiente ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# --- sistema ---
+.DS_Store
+Thumbs.db
+*.zip
+*.bak

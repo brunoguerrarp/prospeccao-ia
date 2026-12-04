@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block titulo %}{{ e.nome }}{% endblock %}
+{% block conteudo %}
+<div class="head">
+  <div>
+    <a href="/empresas" class="small">← Empresas</a>
+    <h1 style="margin-top:4px">{{ e.nome }}</h1>
+    <p class="row" style="gap:6px;margin-top:8px">
+      <span class="chip etapa">{{ e.etapa }}</span>
+      {% if e.decisao %}<span class="chip {{ e.decisao }}">{{ e.decisao }}</span>{% endif %}
+      {% if e.prioridade %}<span class="chip {{ e.prioridade }}">prioridade {{ e.prioridade }}</span>{% endif %}
+      {% if e.nicho %}<span class="chip">{{ e.nicho }}</span>{% endif %}
+    </p>
+  </div>
+  <div class="row">
+    <form method="post" action="/empresas/{{ e.id }}/decisao" class="row" style="gap:6px">
+      <input type="hidden" name="prioridade" value="{{ e.prioridade or '' }}">
+      <button class="btn sm" name="decisao" value="prospectar">Prospectar</button>
+      <button class="btn sm" name="decisao" value="revisar">Revisar</button>
+      <button class="btn sm no" name="decisao" value="descartar">Descartar</button>
+    </form>
+    <span id="pesq"><button class="btn" hx-post="/executar/iniciar" hx-vals='{"comando":"contatos","empresa_id":"{{ e.id }}"}' hx-target="#pesq" hx-swap="innerHTML">Buscar contatos</button>
+      <button class="btn pri" hx-post="/executar/iniciar" hx-vals='{"comando":"pesquisar","empresa_id":"{{ e.id }}"}' hx-target="#pesq" hx-swap="innerHTML">Pesquisar agora</button></span>
+  </div>
+</div>
+
+{% if aviso %}<div class="ok" style="margin-bottom:16px">{{ aviso }}</div>{% endif %}
+
+<div class="grid g3">
+  <div class="card">
+    <h2>Cadastro</h2>
+    <dl class="kv">
+      <dt>Razão social</dt><dd>{{ e.razao_social or '—' }}</dd>
+      <dt>CNPJ</dt><dd class="mono">{{ cnpj_fmt(e.cnpj) }}</dd>
+      <dt>Capital</dt><dd>{{ brl(e.capital_social) }}</dd>
+      <dt>Porte</dt><dd>{{ e.porte or '—' }}</dd>
+      <dt>Situação</dt><dd>{{ e.situacao or '—' }}</dd>
+      <dt>Cidade</dt><dd>{{ e.cidade or '—' }}{% if e.uf %}/{{ e.uf }}{% endif %}</dd>
+      <dt>CNAE</dt><dd class="mono">{{ e.cnae or '—' }}</dd>
+      <dt>Telefone</dt><dd>{{ fone(e.telefone) }}</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>Na web</h2>
+    <dl class="kv">
+      <dt>Site</dt><dd>{% if e.site %}<a href="{{ e.site }}" target="_blank" rel="noopener">{{ e.site }}</a>{% if e.site_confirmado %} <span class="chip prospectar">confirmado</span>{% endif %}{% else %}<span class="faint">não encontrado</span>{% endif %}</dd>
+      <dt>Compras</dt><dd>{% if e.email_compras %}<a href="mailto:{{ e.email_compras }}"><b>{{ e.email_compras }}</b></a> <span class="chip compras">setor de compras</span>{% else %}<span class="faint">não publicado</span>{% endif %}</dd>
+      {% if e.email_inst != e.email_compras %}<dt>E-mail principal</dt><dd>{% if e.email_inst %}<a href="mailto:{{ e.email_inst }}">{{ e.email_inst }}</a>{% else %}—{% endif %}</dd>{% endif %}
+      {% set outros = lista(e.emails_site) | reject('equalto', e.email_compras) | reject('equalto', e.email_inst) | list %}
+      {% if outros %}<dt>Outros e-mails</dt><dd class="small">{% for x in outros %}<a href="mailto:{{ x }}">{{ x }}</a>{% if not loop.last %}<br>{% endif %}{% endfor %}</dd>{% endif %}
+      <dt>Telefones</dt><dd>{% for t in lista(e.telefones) %}<a href="tel:+{{ so_num(t) }}">{{ t }}</a>{% if not loop.last %}<br>{% endif %}{% else %}<span class="faint">—</span>{% endfor %}</dd>
+      <dt>WhatsApp</dt><dd>{% for t in lista(e.whatsapp) %}<a href="https://wa.me/{{ so_num(t) }}" target="_blank" rel="noopener">{{ t }}</a> <span class="faint small">(publicado pela empresa)</span>{% if not loop.last %}<br>{% endif %}{% else %}<span class="faint">—</span>{% endfor %}</dd>
+      {% if e.contatos_em %}<dt>Busca</dt><dd class="faint small" title="{{ e.contatos_fonte }}">{{ quando(e.contatos_em) }} · {{ (e.contatos_fonte or '').split(':')[0] }}{% if ', ' in (e.contatos_fonte or '') %} · {{ (e.contatos_fonte or '').count(', ') + 1 }} páginas lidas{% endif %}</dd>{% endif %}
+      <dt>E-mail Receita</dt><dd>{{ e.email_receita or '—' }} <span class="faint small">(costuma ser do contador)</span></dd>
+    </dl>
+    <form method="post" action="/empresas/{{ e.id }}/site" class="mt">
+      <label for="site">Corrigir ou informar o site</label>
+      <div class="row"><input id="site" name="site" value="{{ e.site or '' }}" placeholder="empresa.com.br" style="flex:1"><button class="btn sm">Salvar</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Análise da IA</h2>
+    <div class="aderencia"><span class="small muted">Aderência</span>
+      <div class="bar"><b style="width:{{ e.aderencia or 0 }}%"></b></div><b class="num">{{ e.aderencia if e.aderencia is not none else '—' }}</b></div>
+    {% if e.motivo %}<p class="small" style="margin:12px 0 0"><b>Motivo:</b> {{ e.motivo }}</p>{% endif %}
+  </div>
+</div>
+
+{% if e.resumo_ia %}
+<div class="card mt"><h2>O que a IA leu no site</h2><div class="resumo">{{ e.resumo_ia }}</div></div>
+{% endif %}
+
+<div class="card mt proximo">
+  <div class="row"><h2 style="margin:0">Próximo passo sugerido</h2></div>
+  <div class="sug mt">
+    <div class="sug-ic {{ sug.canal or 'nada' }}"></div>
+    <div><b>{{ sug.titulo }}</b>{% if sug.contato %} <span class="muted">· {{ sug.contato }}</span>{% endif %}
+      <div class="small muted">{{ sug.motivo }}</div></div>
+  </div>
+  <form class="gerar mt" hx-post="/empresas/{{ e.id }}/abordagem" hx-target="#novaab" hx-swap="afterbegin" hx-indicator="#indab">
+    <div><label for="canal">Canal</label>
+      <select id="canal" name="canal" onchange="trocaCanal(this.value)">
+        {% for k, v in canais.items() %}<option value="{{ k }}" {{ 'selected' if k == (sug.canal or 'email') }}>{{ v }}{{ ' (sugerido)' if k == sug.canal }}</option>{% endfor %}
+      </select></div>
+    <div><label for="contato_id">Contato</label>
+      <select id="contato_id" name="contato_id"><option value="0">— sem contato definido —</option>
+        {% for c in contatos if not c.opt_out %}<option value="{{ c.id }}" {{ 'selected' if c.id == sug.contato_id }}>{{ c.nome }}{% if c.email %} · {{ c.email }}{% endif %}</option>{% endfor %}
+      </select></div>
+    <div><label for="destino">Número / destino</label>
+      <select id="destino" name="destino">
+        {% for t in lista(e.telefones) or ([e.telefone] if e.telefone else []) %}<option data-canal="ligacao" value="{{ t }}">tel {{ t }}</option>{% endfor %}
+        {% for t in lista(e.whatsapp) %}<option data-canal="whatsapp" value="{{ t }}">WhatsApp {{ t }}</option>{% endfor %}
+        <option value="">—</option>
+      </select></div>
+    <div class="grow"><label for="instrucao">Pedido à IA (opcional)</label>
+      <input id="instrucao" name="instrucao" placeholder="foque em inspeção; tom mais curto; cite a unidade de outra cidade…" style="width:100%"></div>
+    <div><button class="btn pri"><svg viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>Gerar modelo</button>
+      <span class="htmx-indicator" id="indab"><span class="spin"></span> escrevendo…</span></div>
+  </form>
+  {% if 'whatsapp' in sug.canal|string or e.whatsapp %}<p class="faint small" style="margin:8px 0 0">WhatsApp: só o número publicado pela empresa, uma mensagem, enviada por você. Se não responder, não insista por lá.</p>{% endif %}
+  <div id="novaab" class="mt">
+    {% for a in abords %}{% include "_abordagem.html" %}{% endfor %}
+  </div>
+</div>
+<script>
+function trocaCanal(c){var d=document.getElementById('destino');for(var i=0;i<d.options.length;i++){if(d.options[i].dataset.canal===c){d.selectedIndex=i;return;}}d.value='';}
+trocaCanal(document.getElementById('canal').value);
+</script>
+
+<div class="grid g2 mt">
+  <div class="card">
+    <h2>Contatos</h2>
+    <div class="tablewrap">
+    <table class="t">
+      <tr><th>Contato</th><th></th></tr>
+      {% for c in contatos %}
+      <tr><td><b>{{ c.nome }}</b>{% if c.cargo %} <span class="faint small">· {{ c.cargo }}</span>{% endif %}
+          <div>{{ c.email or '—' }}</div><div class="faint small">Origem: {{ c.origem_dado }}</div></td>
+        <td class="r">{% if c.opt_out %}<span class="chip descartado">opt-out</span>{% else %}
+          <form method="post" action="/contatos/{{ c.id }}/optout" onsubmit="return confirm('Registrar opt-out? Esse contato não recebe mais nada.')"><button class="btn sm no">Opt-out</button></form>{% endif %}</td></tr>
+      {% else %}
+      <tr><td colspan="2" class="muted">Nenhum contato ainda.</td></tr>
+      {% endfor %}
+    </table>
+    </div>
+    <details class="mt">
+      <summary class="btn sm">+ Adicionar decisor</summary>
+      <form method="post" action="/empresas/{{ e.id }}/contatos" class="grid g2 mt">
+        <div><label>Nome</label><input name="nome" required style="width:100%"></div>
+        <div><label>Cargo</label><input name="cargo" placeholder="Gerente de Engenharia" style="width:100%"></div>
+        <div><label>E-mail</label><input name="email" type="email" required style="width:100%"></div>
+        <div><label>Origem (LGPD)</label><input name="origem" required placeholder="Perfil público no LinkedIn, 02/12/2026" style="width:100%"></div>
+        <div><button class="btn pri">Adicionar</button></div>
+      </form>
+    </details>
+  </div>
+  <div class="card">
+    <h2>Mensagens</h2>
+    <div class="tablewrap">
+    <table class="t">
+      <tr><th>Mensagem</th><th>Status</th><th class="r"></th></tr>
+      {% for m in msgs %}
+      <tr><td><b>{{ m.assunto }}</b><div class="faint small">para {{ m.email }} · {{ quando(m.criado_em) }}</div></td>
+        <td><span class="chip {{ m.status }}">{{ m.status }}</span></td>
+        <td class="r">{% if m.status == 'enviado' %}<form method="post" action="/mensagens/{{ m.id }}/respondido"><button class="btn sm">Respondeu</button></form>
+          {% elif m.status == 'rascunho' %}<a class="btn sm" href="/fila#m{{ m.id }}">Revisar</a>{% endif %}</td></tr>
+      {% else %}
+      <tr><td colspan="3" class="muted">Nenhuma mensagem.</td></tr>
+      {% endfor %}
+    </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

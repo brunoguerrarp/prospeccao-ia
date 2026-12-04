@@ -1,0 +1,6 @@
+<div class="card fechado" id="m{{ m.id }}">
+  <span class="chip {{ estado }}">{{ estado }}</span>
+  <b>{{ m.empresa }}</b><span class="muted">· {{ m.assunto }} · para {{ m.email }}</span>
+  <span class="spacer"></span>
+  <button class="btn sm" hx-post="/fila/{{ m.id }}/voltar" hx-target="#m{{ m.id }}" hx-swap="outerHTML">Desfazer</button>
+</div>

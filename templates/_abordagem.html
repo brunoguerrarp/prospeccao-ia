@@ -1,0 +1,43 @@
+{% if erro %}<div class="erro small">{{ erro }}</div>
+{% elif email %}
+<div class="abox">
+  <div class="row"><span class="chip etapa">E-mail</span><span class="small muted">para {{ email.para }}</span><span class="spacer"></span>
+    <a class="btn sm pri" href="/fila#m{{ email.id }}">Revisar e aprovar na fila</a></div>
+  <p class="small" style="margin:10px 0 4px"><b>Assunto:</b> {{ email.assunto }}</p>
+  <pre class="modelo">{{ email.texto }}</pre>
+  {% if email.verificacao %}<div class="small">{% for v in email.verificacao %}<span class="bad">✕ {{ v }}</span> {% endfor %}</div>
+  {% else %}<span class="okv small">✓ aprovado nas regras</span>{% endif %}
+  {% if email.observacao %}<p class="small muted" style="margin:6px 0 0"><b>Conferir:</b> {{ email.observacao }}</p>{% endif %}
+</div>
+{% elif a %}
+<form class="abox" id="ab{{ a.id }}" hx-target="this" hx-swap="outerHTML">
+  <div class="row">
+    <span class="chip etapa">{{ {'ligacao':'Ligação','whatsapp':'WhatsApp','linkedin':'LinkedIn'}[a.canal] }}</span>
+    {% if a.destino %}<span class="small muted">{{ a.destino }}</span>{% endif %}
+    {% if a.contato_nome %}<span class="small muted">· {{ a.contato_nome }}</span>{% endif %}
+    <span class="chip {{ {'modelo':'rascunho','feita':'aprovado','respondeu':'respondido','sem_resposta':'descartado'}[a.status] }}">{{ {'modelo':'modelo','feita':'feita','respondeu':'respondeu','sem_resposta':'sem resposta'}[a.status] }}</span>
+    <span class="faint small">{{ quando(a.criado_em) }}</span>
+    {% if salvo == 'salvar' %}<span class="ok small">salvo</span>{% endif %}
+  </div>
+  <label class="mt" for="tx{{ a.id }}">{{ 'Nota de convite (até 280 caracteres)' if a.canal == 'linkedin' else ('Roteiro' if a.canal == 'ligacao' else 'Mensagem') }}</label>
+  <textarea id="tx{{ a.id }}" name="texto" rows="{{ [a.texto.count('\n') + 3, 4] | max }}">{{ a.texto }}</textarea>
+  {% if a.canal == 'linkedin' %}<div class="faint small" style="text-align:right">{{ a.texto|length }} caracteres</div>
+  <label for="tx2{{ a.id }}">Mensagem depois que aceitar</label>
+  <textarea id="tx2{{ a.id }}" name="texto2" rows="{{ [(a.texto2 or '').count('\n') + 3, 4] | max }}">{{ a.texto2 or '' }}</textarea>{% endif %}
+  {% if a.observacao %}<p class="small muted" style="margin:6px 0"><b>Conferir:</b> {{ a.observacao }}</p>{% endif %}
+  <input name="nota" value="{{ a.nota or '' }}" placeholder="Anotação: com quem falou, nome do responsável, retorno combinado…" style="width:100%;margin-top:8px" aria-label="Anotação">
+  <div class="row mt" style="gap:6px;flex-wrap:wrap">
+    <button type="button" class="btn sm" onclick="copiar('tx{{ a.id }}', this)">Copiar</button>
+    {% if a.canal == 'whatsapp' and a.destino %}<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/{{ so_num(a.destino) }}?text={{ a.texto | urlencode }}">Abrir no WhatsApp</a>{% endif %}
+    {% if a.canal == 'ligacao' and a.destino %}<a class="btn sm" href="tel:+{{ so_num(a.destino) }}">Ligar {{ a.destino }}</a>{% endif %}
+    {% if a.canal == 'linkedin' %}<a class="btn sm" target="_blank" rel="noopener" href="https://www.linkedin.com/search/results/people/?keywords={{ ((a.contato_nome if a.contato_nome and a.contato_nome not in ('Compras', 'Contato institucional') else 'engenharia') ~ ' ' ~ (a.empresa_nome or '')) | urlencode }}">Procurar no LinkedIn</a>{% endif %}
+    <button class="btn sm" hx-post="/abordagens/{{ a.id }}/salvar">Salvar</button>
+    <span class="spacer"></span>
+    {% if a.status == 'modelo' %}<button class="btn sm ok" hx-post="/abordagens/{{ a.id }}/feita">Marcar como feita</button>{% endif %}
+    {% if a.status in ('modelo', 'feita') %}
+      <button class="btn sm" hx-post="/abordagens/{{ a.id }}/respondeu">Respondeu</button>
+      <button class="btn sm" hx-post="/abordagens/{{ a.id }}/sem_resposta">Sem resposta</button>{% endif %}
+    <button class="btn sm no" hx-post="/abordagens/{{ a.id }}/descartar" hx-confirm="Descartar este modelo?">Descartar</button>
+  </div>
+</form>
+{% endif %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block titulo %}Painel{% endblock %}
+{% block conteudo %}
+<div class="head">
+  <div><h1>Painel de prospecção</h1><p>Do cadastro público até a conversa com o cliente.</p></div>
+  <div class="row">
+    <a class="btn" href="/executar">Executar pipeline</a>
+    <a class="btn pri" href="/fila">Revisar fila{% if m.rascunho %} ({{ m.rascunho }}){% endif %}</a>
+  </div>
+</div>
+
+<div class="grid g4">
+  <div class="card kpi hl"><div class="lbl">Para revisar</div><div class="val num">{{ m.rascunho }}</div><div class="sub">rascunhos na fila</div></div>
+  <div class="card kpi"><div class="lbl">Prioridade A</div><div class="val num">{{ f.prio_a }}</div><div class="sub">vale buscar o decisor</div></div>
+  <div class="card kpi"><div class="lbl">Aprovados</div><div class="val num">{{ m.aprovado }}</div><div class="sub">prontos para enviar</div></div>
+  <div class="card kpi"><div class="lbl">Na fila do pipeline</div><div class="val num">{{ f.descoberta + f.qualificadas }}</div><div class="sub">{{ f.qualificadas }} já qualificadas</div></div>
+</div>
+
+<div class="grid g2 mt">
+  <div class="card">
+    <h2>Funil</h2>
+    <div class="funil">
+      {% for nome, n, desc in funil %}
+      <div class="f-row">
+        <div class="nm">{{ nome }}<small>{{ desc }}</small></div>
+        <div class="f-bar"><b style="width: {{ (100 * n / topo) | round(1) if n else 0 }}%"></b></div>
+        <div class="n num">{{ n }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <h2>Por nicho</h2>
+    <div class="tablewrap">
+    <table class="t">
+      <tr><th>Nicho</th><th class="r">Descobertas</th><th class="r">Em jogo</th><th class="r">Prospectar</th></tr>
+      {% for n in nichos %}
+      <tr><td><a href="/empresas?nicho={{ n.nicho | urlencode }}">{{ n.nicho }}</a></td>
+        <td class="r num">{{ n.total }}</td><td class="r num">{{ n.vivas }}</td><td class="r num"><b>{{ n.prospectar }}</b></td></tr>
+      {% else %}
+      <tr><td colspan="4" class="muted">Nenhuma empresa ainda. Rode "Descobrir" em Executar.</td></tr>
+      {% endfor %}
+    </table>
+    </div>
+  </div>
+</div>
+
+<div class="card mt">
+  <h2>Resposta por canal</h2>
+  <div class="tablewrap">
+  <table class="t">
+    <tr><th>Canal</th><th class="r">Feitas</th><th class="r">Responderam</th><th class="r">Taxa</th></tr>
+    {% for c in canais if c.feitas %}
+    <tr><td>{{ c.canal }}</td><td class="r num">{{ c.feitas }}</td><td class="r num">{{ c.respostas }}</td>
+      <td class="r num"><b>{{ (100 * c.respostas / c.feitas) | round | int }}%</b>{% if c.feitas < 20 %} <span class="faint small">amostra pequena</span>{% endif %}</td></tr>
+    {% else %}
+    <tr><td colspan="4" class="muted">Ainda sem abordagens registradas. Marque "feita" e o resultado em cada ficha.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+
+<div class="card mt">
+  <div class="row"><h2 style="margin:0">Últimas decisões</h2><span class="spacer"></span><a href="/empresas?decisao=prospectar&ordem=recentes" class="small">ver todas</a></div>
+  <div class="tablewrap mt">
+  <table class="t">
+    <tr><th>Empresa</th><th>Nicho</th><th>Cidade</th><th>Decisão</th><th class="r">Aderência</th><th class="r">Quando</th></tr>
+    {% for e in recentes %}
+    <tr><td><a class="nome" href="/empresas/{{ e.id }}">{{ e.nome }}</a></td><td>{{ e.nicho or '—' }}</td><td>{{ e.cidade or '—' }}</td>
+      <td><span class="chip {{ e.decisao }}">{{ e.decisao }}</span> {% if e.prioridade %}<span class="chip {{ e.prioridade }}">{{ e.prioridade }}</span>{% endif %}</td>
+      <td class="r num">{{ e.aderencia if e.aderencia is not none else '—' }}</td><td class="r faint">{{ quando(e.atualizado_em) }}</td></tr>
+    {% else %}
+    <tr><td colspan="6" class="muted">Ainda não há empresas pesquisadas.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+.env
+.venv
+venv
+__pycache__
+*.pyc
+saida
+backup
+*.zip
+*.dump
+.git
+wslconfig.txt

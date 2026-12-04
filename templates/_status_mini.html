@@ -1,0 +1,1 @@
+{% set t = tarefa() %}{% if t.rodando %}<span class="dot run"></span>Rodando: {{ t.titulo }}{% elif t.titulo %}<span class="dot"></span>Última: {{ t.titulo }} · {{ quando(t.fim) }}{% else %}<span class="dot"></span>Nenhuma tarefa rodando{% endif %}

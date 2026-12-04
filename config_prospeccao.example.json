@@ -1,0 +1,74 @@
+{
+  "_leia": "Copie para config_prospeccao.json (o sistema faz isso sozinho na 1ª execução). CNAEs com 7 dígitos; cidades em maiúsculas sem acento, como na Receita. 'excluir': CNPJs que nunca devem ser prospectados (clientes atuais e de parceiros). 'termos_proibidos': regras extras que reprovam o rascunho, no formato {\"expressão regular\": \"motivo\"}, ex.: {\"\\\\bconcorrente x\\\\b\": \"não citar concorrente\"}.",
+  "uf": "RS",
+  "capital_minimo": 1000000,
+  "capital_prioridade_a": 10000000,
+  "aderencia_minima": 60,
+  "aderencia_descarte": 40,
+  "nichos": {
+    "Fundição": [
+      "2451200",
+      "2452100"
+    ],
+    "Agromáquinas": [
+      "2831300",
+      "2833000"
+    ],
+    "Autopeças": [
+      "2941700",
+      "2942500",
+      "2943300",
+      "2944100",
+      "2945000",
+      "2949299"
+    ],
+    "Veículos e carrocerias": [
+      "2920401",
+      "2930101"
+    ],
+    "Frigorífico": [
+      "1011201",
+      "1012101",
+      "1012103"
+    ],
+    "Armazenagem e movimentação": [
+      "2822402"
+    ]
+  },
+  "cidades": [
+    "PORTO ALEGRE",
+    "CANOAS",
+    "GRAVATAI",
+    "CACHOEIRINHA",
+    "ESTEIO",
+    "SAPUCAIA DO SUL",
+    "SAO LEOPOLDO",
+    "NOVO HAMBURGO",
+    "CAMPO BOM",
+    "MONTENEGRO",
+    "CAXIAS DO SUL",
+    "BENTO GONCALVES",
+    "FARROUPILHA",
+    "GARIBALDI",
+    "SAO MARCOS",
+    "PASSO FUNDO",
+    "CARAZINHO",
+    "NAO-ME-TOQUE",
+    "MARAU",
+    "ERECHIM",
+    "PANAMBI",
+    "IJUI",
+    "CRUZ ALTA",
+    "SANTA ROSA",
+    "HORIZONTINA",
+    "SANTO ANGELO",
+    "SANTA CRUZ DO SUL",
+    "VENANCIO AIRES",
+    "LAJEADO",
+    "ESTRELA",
+    "TEUTONIA",
+    "ENCANTADO"
+  ],
+  "excluir": [],
+  "termos_proibidos": {}
+}
